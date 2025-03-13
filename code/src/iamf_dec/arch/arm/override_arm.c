@@ -24,12 +24,13 @@
 #include <arm_neon.h>
 
 #include "../../arch.h"
+#include "arm_multiply_channels.h"
 
 void arch_override(Arch *arch) {
   // Override functions with Arm implementations here
 
-  // arch->myfn = &myfn_neon;
-  // TODO: Remove this line when first function added!
+  arch->rendering.multiply_channels_by_matrix =
+      &multiply_channels_by_matrix_neon;
 }
 
 #endif
