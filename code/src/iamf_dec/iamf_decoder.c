@@ -679,6 +679,21 @@ static iamf_parser_state_t iamf_decoder_priv_process_data_obus(
                               audio_block->data,
                               audio_block->capacity_per_channel);
 #endif
+          if (self->ctx.tap) {
+            iamf_audio_element_obu_t *aeo =
+                iamf_database_get_audio_element_obu(&self->ctx.database,
+                                                    audio_block->id);
+            if (aeo &&
+                aeo->audio_element_type == ck_audio_element_type_scene_based) {
+              const float *channels[audio_block->num_channels];
+              for (uint32_t c = 0; c < audio_block->num_channels; ++c)
+                channels[c] =
+                    audio_block->data + c * audio_block->num_samples_per_channel;
+              self->ctx.tap(audio_block->id, channels,
+                            audio_block->num_channels,
+                            audio_block->num_samples_per_channel);
+            }
+          }
           frame_duration.numerator -= _2nd_skip;
           ret = iamf_presentation_add_audio_block(presentation, audio_block);
           if (ret > 0) {
@@ -813,9 +828,10 @@ IA_Profile IAMF_decoder_get_profile(IAMF_DecoderHandle handle) {
 }
 
 int IAMF_decoder_configure(IAMF_DecoderHandle handle, const uint8_t *data,
-                           uint32_t size, uint32_t *rsize) {
+                           uint32_t size, uint32_t *rsize, AmbisonicsTap tap) {
   iamf_decoder_t *self = (iamf_decoder_t *)handle;
   uint32_t read = 0;
+  self->ctx.tap = tap;
   int ret = iamf_decoder_priv_configure(self, data, size, &read);
 
   if (rsize) {

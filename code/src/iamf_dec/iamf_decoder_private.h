@@ -67,6 +67,8 @@ struct IAMF_DecoderContext {
   } cache;
 
   iamf_database_t database;
+
+  AmbisonicsTap tap;
 };
 
 typedef struct IAMF_DecoderContext iamf_decoder_context_t;

@@ -416,7 +416,7 @@ static int bs_input_wav_output(decoder_args_t *das) {
         IAMF_decoder_set_mix_presentation_id(decoder.dec,
                                              das->mix_presentation_id);
       ret = IAMF_decoder_configure(decoder.dec, block + used, size - used,
-                                   &rsize);
+                                   &rsize, 0);
       if (ret == IAMF_OK) {
         state = 1;
         IAMF_StreamInfo *info = IAMF_decoder_get_stream_info(decoder.dec);
@@ -737,7 +737,8 @@ static int stream_info_output(decoder_args_t *das, int input_mode) {
       if (state <= 0) {
         if (end) break;
         rsize = 0;
-        ret = IAMF_decoder_configure(dec, block + used, size - used, &rsize);
+        ret = IAMF_decoder_configure(dec, block + used, size - used, &rsize,
+                                     0);
         if (ret == IAMF_OK) {
           info = IAMF_decoder_get_stream_info(dec);
           break;
@@ -780,7 +781,7 @@ static int stream_info_output(decoder_args_t *das, int input_mode) {
       goto mp4_end;
     }
 
-    ret = IAMF_decoder_configure(dec, block, ret, 0);
+    ret = IAMF_decoder_configure(dec, block, ret, 0, 0);
     if (ret != IAMF_OK) {
       fprintf(stderr, "fail to configure.\n");
       goto mp4_end;
@@ -841,7 +842,7 @@ static int mp4_input_wav_output2(decoder_args_t *das) {
 
   if (das->mix_presentation_id != def_default_mix_presentation_id)
     IAMF_decoder_set_mix_presentation_id(decoder.dec, das->mix_presentation_id);
-  ret = IAMF_decoder_configure(decoder.dec, block, ret, 0);
+  ret = IAMF_decoder_configure(decoder.dec, block, ret, 0, 0);
   if (ret != IAMF_OK) {
     fprintf(stderr, "fail to configure.\n");
     goto end;

@@ -207,4 +207,9 @@ typedef enum IAMF_BinauralFilterProfile {
   BINAURAL_FILTER_PROFILE_RESERVED,
 } IAMF_BinauralFilterProfile;
 
+/**
+ A callback function that can be used to tap ambisonic streams, for visualization etc.
+ */
+typedef void (*AmbisonicsTap)(uint64_t elm_id, const float *in[], int channels, int nsamples);
+
 #endif /* __IAMF_DEFINES_H__ */
